@@ -1,4 +1,10 @@
 {
   "_help": "One entry per site. Only 'domain' is required. Other fields are your own notes. Dates as YYYY-MM-DD. Example: { \"domain\": \"mysite.com\", \"label\": \"Main site\", \"googleAccount\": \"\", \"registrarAccount\": \"\", \"hostingAccount\": \"\", \"hostingRenewal\": \"\", \"domainExpiryOverride\": \"\", \"notes\": \"\" }",
-  "sites": []
+  "sites": [
+    { "domain": "https://www.shreejihydroflex.com/", "label": "Shreeji Hydroflex" },
+    { "domain": "https://shahagency.in/", "label": "Shah Agency" },
+    { "domain": "https://www.bvpsomnath.in/", "label": "BVP Somanth" },
+    { "domain": "https://www.sankalptrust.org.in/", "label": "Sankalp Trust" },
+    { "domain": "https://kashyap-shah.github.io/", "label": "Kashyap Shah Github site" },
+  ]
 }
