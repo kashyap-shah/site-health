@@ -1,0 +1,12 @@
+{
+  "name": "site-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "One dashboard for domain expiry, SSL, hosting and tech of all your sites — public data only, deploys to Vercel.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node --use-system-ca dev-server.js",
+    "dev:plain": "node dev-server.js"
+  }
+}

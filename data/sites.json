@@ -1,0 +1,4 @@
+{
+  "_help": "One entry per site. Only 'domain' is required. Other fields are your own notes. Dates as YYYY-MM-DD. Example: { \"domain\": \"mysite.com\", \"label\": \"Main site\", \"googleAccount\": \"\", \"registrarAccount\": \"\", \"hostingAccount\": \"\", \"hostingRenewal\": \"\", \"domainExpiryOverride\": \"\", \"notes\": \"\" }",
+  "sites": []
+}

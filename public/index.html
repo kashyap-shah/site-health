@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Site Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232f6fed'/><path d='M8 22V10h4v12zm6 0V14h4v8zm6 0v-5h4v5z' fill='white'/></svg>">
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f1f3f6; --border: #e3e6eb;
+    --text: #15181d; --muted: #646b76; --faint: #8b929c;
+    --accent: #2f6fed; --accent-weak: #e8effd;
+    --ok: #1a7f4b; --ok-bg: #e5f5ec; --warn: #a15c00; --warn-bg: #fdf1dc; --bad: #c4291c; --bad-bg: #fde8e6;
+    --chip: #eef0f3; --shadow: 0 1px 2px rgba(16,24,40,.05);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1115; --surface: #171a20; --surface-2: #1d2128; --border: #2a2f38;
+      --text: #e8eaee; --muted: #a0a7b2; --faint: #79808b;
+      --accent: #6c9bff; --accent-weak: #1c2740;
+      --ok: #4cc38a; --ok-bg: #12291e; --warn: #f0b14a; --warn-bg: #2d2312; --bad: #ff6b5e; --bad-bg: #331816;
+      --chip: #232831; --shadow: none; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --surface: #171a20; --surface-2: #1d2128; --border: #2a2f38;
+    --text: #e8eaee; --muted: #a0a7b2; --faint: #79808b;
+    --accent: #6c9bff; --accent-weak: #1c2740;
+    --ok: #4cc38a; --ok-bg: #12291e; --warn: #f0b14a; --warn-bg: #2d2312; --bad: #ff6b5e; --bad-bg: #331816;
+    --chip: #232831; --shadow: none; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .btn { font: inherit; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 7px 12px; cursor: pointer; box-shadow: var(--shadow); }
+  button:hover { border-color: var(--faint); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .55; cursor: default; }
+  button.icon { padding: 4px 8px; font-size: 12px; box-shadow: none; }
+  input[type=text], input[type=password], input[type=search], select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); cursor: pointer; text-align: left; }
+  .tile .n { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .tile .l { color: var(--muted); font-size: 12.5px; }
+  .tile.bad .n { color: var(--bad); } .tile.warn .n { color: var(--warn); }
+  .tile[aria-pressed=true] { border-color: var(--accent); background: var(--accent-weak); }
+
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .toolbar input[type=search] { flex: 1 1 220px; min-width: 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: var(--surface-2); }
+  tr.detail td { background: var(--surface-2); padding: 14px 16px 18px; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .site-name { font-weight: 600; word-break: break-all; }
+  .site-name a { color: inherit; text-decoration: none; }
+  .site-name a:hover { text-decoration: underline; }
+  .small { font-size: 12.5px; color: var(--muted); }
+  .faint { color: var(--faint); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--faint); vertical-align: 1px; }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.warn { background: var(--warn); }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .badge.ok { color: var(--ok); background: var(--ok-bg); } .badge.warn { color: var(--warn); background: var(--warn-bg); }
+  .badge.bad { color: var(--bad); background: var(--bad-bg); } .badge.none { color: var(--muted); background: var(--chip); }
+  .date { font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-size: 12px; background: var(--chip); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+  .chip.lang { background: var(--accent-weak); color: var(--accent); font-weight: 600; }
+  .tag { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 1px; }
+  .loading { color: var(--faint); }
+  .skeleton { display: inline-block; height: 10px; width: 80px; border-radius: 4px; background: linear-gradient(90deg, var(--chip), var(--surface-2), var(--chip)); background-size: 200% 100%; animation: sh 1.2s infinite; }
+  @keyframes sh { to { background-position: -200% 0; } }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 24px; }
+  .grid h4 { margin: 0 0 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; }
+  dt { color: var(--muted); } dd { margin: 0; word-break: break-word; }
+  .empty { padding: 40px 16px; text-align: center; color: var(--muted); }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+  code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+
+  dialog { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); padding: 20px; width: min(420px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  dialog h2 { margin: 0 0 6px; font-size: 17px; }
+  dialog form { display: grid; gap: 10px; }
+  dialog label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  dialog .row-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+  @media (max-width: 960px) {
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr.row { border-bottom: 1px solid var(--border); padding: 6px 0; }
+    tr.row td { border: 0; padding: 6px 14px; display: grid; grid-template-columns: 96px 1fr; gap: 10px; }
+    tr.row td::before { content: attr(data-label); color: var(--muted); font-size: 12px; padding-top: 1px; }
+    tr.row td:first-child { grid-template-columns: 1fr; padding-top: 10px; }
+    tr.row td:first-child::before { display: none; }
+    tr.detail td { border-bottom: 1px solid var(--border); }
+  }
+  @media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Site Dashboard</h1>
+      <div class="sub" id="sub">Domain, SSL, hosting and tech for all your sites. Public data only, so no account logins.</div>
+    </div>
+    <div class="actions">
+      <button id="addBtn">+ Add domain</button>
+      <button id="csvBtn">Export CSV</button>
+      <button id="refreshBtn" class="primary">Refresh all</button>
+    </div>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search domain, host, registrar, tech, account…" aria-label="Search">
+    <select id="sort" aria-label="Sort">
+      <option value="soonest">Sort: soonest expiry</option>
+      <option value="name">Sort: name</option>
+      <option value="host">Sort: hosting</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>Site</th><th>Domain expiry</th><th>SSL expiry</th><th>Hosting</th><th>Server &amp; DNS</th><th>Tech &amp; languages</th>
+      </tr></thead>
+      <tbody id="tbody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="note">
+    Edit <code>data/sites.json</code> and redeploy to change the permanent list. Domains added with “+ Add domain” are saved in this browser only.
+    Hosting renewal dates aren't public, so add them as <code>hostingRenewal</code> in that file.
+  </p>
+</div>
+
+<dialog id="addDlg">
+  <form method="dialog" id="addForm">
+    <h2>Add a domain</h2>
+    <div class="small">Saved in this browser. To keep it for good, add it to <code>data/sites.json</code>.</div>
+    <label>Domain <input type="text" name="domain" placeholder="mysite.com" required autocomplete="off"></label>
+    <label>Label (optional) <input type="text" name="label" placeholder="Client shop"></label>
+    <label>Google account (optional) <input type="text" name="googleAccount" placeholder="which Gmail owns it"></label>
+    <label>Hosting renewal (optional) <input type="text" name="hostingRenewal" placeholder="YYYY-MM-DD"></label>
+    <div class="row-btns"><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary">Add</button></div>
+  </form>
+</dialog>
+
+<dialog id="pwDlg">
+  <form method="dialog" id="pwForm">
+    <h2>Password</h2>
+    <div class="small">This dashboard is password-protected.</div>
+    <label>Password <input type="password" name="pw" required autocomplete="current-password"></label>
+    <div class="small" id="pwErr" style="color:var(--bad)"></div>
+    <div class="row-btns"><button value="ok" class="primary">Open</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const DAY = 864e5;
+
+  let sites = [];                       // {domain, label, googleAccount, ..., local?}
+  let results = store.get('sd.results', {}); // domain -> check result
+  let pending = new Set();
+  let openRow = null;
+  let filter = null;
+
+  function headers() {
+    const k = store.get('sd.key', '');
+    return k ? { 'x-dashboard-key': k } : {};
+  }
+
+  function days(iso) {
+    if (!iso) return null;
+    const t = Date.parse(iso);
+    return isNaN(t) ? null : Math.floor((t - Date.now()) / DAY);
+  }
+  function level(d) { return d == null ? 'none' : d < 15 ? 'bad' : d <= 30 ? 'warn' : 'ok'; }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    const t = new Date(iso);
+    return isNaN(t) ? esc(iso) : t.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+  function badge(d) {
+    if (d == null) return '<span class="badge none">unknown</span>';
+    const txt = d < 0 ? `expired ${-d}d ago` : d === 0 ? 'today' : `${d} days`;
+    return `<span class="badge ${level(d)}">${txt}</span>`;
+  }
+  function ago(iso) {
+    const m = Math.round((Date.now() - Date.parse(iso)) / 6e4);
+    return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
+  }
+
+  // Derived values used by sort, tiles and CSV
+  function info(s) {
+    const r = results[s.domain] || {};
+    const domainExpiry = s.domainExpiryOverride || r.domainInfo?.expires || null;
+    const sslExpiry = r.ssl?.expires || null;
+    const hostExpiry = s.hostingRenewal || null;
+    const dD = days(domainExpiry), dS = days(sslExpiry), dH = days(hostExpiry);
+    const sslBad = r.ssl && (r.ssl.error || r.ssl.valid === false);
+    const down = r.http && (r.http.error || r.http.status >= 500);
+    const soonest = Math.min(...[dD, dS, dH].filter((x) => x != null), Infinity);
+    return { r, domainExpiry, sslExpiry, hostExpiry, dD, dS, dH, sslBad, down, soonest };
+  }
+
+  function renderTiles() {
+    const all = sites.map((s) => ({ s, i: info(s) }));
+    const defs = [
+      { key: null, n: sites.length, l: 'Sites' },
+      { key: 'domain', n: all.filter(({ i }) => i.dD != null && i.dD <= 30).length, l: 'Domains expiring ≤ 30 days' },
+      { key: 'ssl', n: all.filter(({ i }) => (i.dS != null && i.dS <= 30) || i.sslBad).length, l: 'SSL expiring or invalid' },
+      { key: 'host', n: all.filter(({ i }) => i.dH != null && i.dH <= 30).length, l: 'Hosting renewals ≤ 30 days' },
+      { key: 'down', n: all.filter(({ i }) => i.down).length, l: 'Sites down / erroring' },
+    ];
+    $('#tiles').innerHTML = defs.map((d) => `
+      <button class="tile ${d.key && d.n ? (d.key === 'down' || d.key === 'ssl' ? 'bad' : 'warn') : ''}" data-filter="${d.key ?? ''}" aria-pressed="${filter === d.key}">
+        <div class="n">${d.n}</div><div class="l">${d.l}</div>
+      </button>`).join('');
+  }
+
+  function matchesFilter(i) {
+    if (!filter) return true;
+    if (filter === 'domain') return i.dD != null && i.dD <= 30;
+    if (filter === 'ssl') return (i.dS != null && i.dS <= 30) || i.sslBad;
+    if (filter === 'host') return i.dH != null && i.dH <= 30;
+    if (filter === 'down') return i.down;
+    return true;
+  }
+
+  function cellSite(s, i) {
+    const r = i.r;
+    const st = !r.http ? '' : r.http.error ? 'bad' : r.http.status >= 400 ? 'warn' : 'ok';
+    const stTxt = !r.http ? '' : r.http.error ? esc(r.http.error) : `HTTP ${r.http.status} · ${r.http.ms} ms`;
+    return `
+      <div class="site-name"><span class="dot ${st}"></span><a href="https://${esc(s.domain)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(s.domain)}</a>${s.local ? '<span class="tag">local</span>' : ''}</div>
+      ${s.label ? `<div class="small">${esc(s.label)}</div>` : r.http?.title ? `<div class="small">${esc(r.http.title.slice(0, 70))}</div>` : ''}
+      ${s.googleAccount ? `<div class="small faint">${esc(s.googleAccount)}</div>` : ''}
+      ${stTxt ? `<div class="small faint">${stTxt}</div>` : ''}`;
+  }
+  function cellDomain(s, i) {
+    const d = i.r.domainInfo;
+    if (pending.has(s.domain) && !d) return '<span class="skeleton"></span>';
+    if (!d) return '<span class="faint">—</span>';
+    return `<div>${badge(i.dD)}</div>
+      ${i.domainExpiry ? `<div class="small date">${fmtDate(i.domainExpiry)}${s.domainExpiryOverride ? ' (manual)' : ''}</div>` : `<div class="small">${esc(d.error || 'Not published')}</div>`}
+      ${d.registrar ? `<div class="small faint">${esc(d.registrar)}</div>` : ''}`;
+  }
+  function cellSsl(s, i) {
+    const x = i.r.ssl;
+    if (pending.has(s.domain) && !x) return '<span class="skeleton"></span>';
+    if (!x) return '<span class="faint">—</span>';
+    if (x.error) return `<span class="badge bad">no SSL</span><div class="small">${esc(x.error)}</div>`;
+    return `<div>${badge(i.dS)}${x.valid === false ? ' <span class="badge bad">invalid</span>' : ''}</div>
+      <div class="small date">${fmtDate(x.expires)}</div>
+      <div class="small faint">${esc(x.issuer || '')}</div>`;
+  }
+  function cellHost(s, i) {
+    const h = i.r.hosting?.provider;
+    if (pending.has(s.domain) && !h) return '<span class="skeleton"></span>';
+    const name = h?.name || h?.cdn || '—';
+    return `<div>${esc(name)}</div>
+      ${h?.note ? `<div class="small">${esc(h.note)}</div>` : h?.network && h.network !== h.name ? `<div class="small faint">on ${esc(h.network)}</div>` : ''}
+      ${s.hostingAccount ? `<div class="small faint">${esc(s.hostingAccount)}</div>` : ''}
+      ${i.hostExpiry ? `<div style="margin-top:4px">${badge(i.dH)} <span class="small date">${fmtDate(i.hostExpiry)}</span></div>` : ''}`;
+  }
+  function cellServer(s, i) {
+    const r = i.r;
+    if (pending.has(s.domain) && !r.dns) return '<span class="skeleton"></span>';
+    if (!r.dns) return '<span class="faint">—</span>';
+    return `<div>${esc(r.webServer || r.http?.server || '—')}</div>
+      <div class="small">DNS: ${esc(r.hosting?.dns || '—')}</div>
+      <div class="small faint">Mail: ${esc(r.hosting?.mail || 'none')}</div>`;
+  }
+  function cellTech(s, i) {
+    const r = i.r;
+    if (pending.has(s.domain) && !r.tech) return '<span class="skeleton"></span>';
+    if (!r.tech) return '<span class="faint">—</span>';
+    const langs = (r.languages || []).map((l) => `<span class="chip lang">${esc(l)}</span>`).join('');
+    const tech = r.tech.filter((t) => !['Analytics', 'Security', 'CDN'].includes(t.category)).map((t) => `<span class="chip">${esc(t.name)}</span>`).join('');
+    return `<div class="chips">${langs}${tech || (langs ? '' : '<span class="faint small">not detected</span>')}</div>`;
+  }
+
+  function dl(pairs) {
+    const rows = pairs.filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length));
+    if (!rows.length) return '<div class="small faint">No data</div>';
+    return '<dl>' + rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${Array.isArray(v) ? v.map(esc).join('<br>') : esc(v)}</dd>`).join('') + '</dl>';
+  }
+  function detail(s, i) {
+    const r = i.r, d = r.domainInfo || {}, x = r.ssl || {}, ip = r.ip || {}, h = r.http || {};
+    return `<div class="grid">
+      <div><h4>Domain</h4>${dl([['Registrar', d.registrar], ['Expires', i.domainExpiry && fmtDate(i.domainExpiry)], ['Registered', d.created && fmtDate(d.created)], ['Updated', d.updated && fmtDate(d.updated)], ['Status', d.status], ['Source', d.source], ['Error', d.error], ['Registrar acct', s.registrarAccount]])}</div>
+      <div><h4>SSL certificate</h4>${dl([['Issuer', x.issuer], ['Valid from', x.validFrom && fmtDate(x.validFrom)], ['Expires', x.expires && fmtDate(x.expires)], ['Protocol', x.protocol], ['Problem', x.problem || x.error], ['Covers', x.altNames]])}</div>
+      <div><h4>Server</h4>${dl([['IP', ip.ip], ['Network', ip.org], ['ASN', ip.asn], ['Location', [ip.city, ip.country].filter(Boolean).join(', ')], ['Web server', h.server], ['Powered by', h.poweredBy], ['Generator', h.generator], ['Final URL', h.finalUrl], ['CDN', r.hosting?.provider?.cdn]])}</div>
+      <div><h4>DNS &amp; mail</h4>${dl([['Nameservers', r.dns?.ns], ['A', r.dns?.a], ['CNAME', r.dns?.cname], ['MX', r.dns?.mx]])}</div>
+      <div><h4>Detected tech</h4>${dl((r.tech || []).map((t) => [t.category, t.name]))}</div>
+      <div><h4>Your notes</h4>${dl([['Google account', s.googleAccount], ['Hosting acct', s.hostingAccount], ['Hosting renewal', s.hostingRenewal], ['Notes', s.notes]])}
+        <div style="margin-top:10px;display:flex;gap:6px">
+          <button class="icon" data-recheck="${esc(s.domain)}">Re-check now</button>
+          ${s.local ? `<button class="icon" data-remove="${esc(s.domain)}">Remove</button>` : ''}
+        </div>
+        ${r.checkedAt ? `<div class="small faint" style="margin-top:6px">Checked ${ago(r.checkedAt)}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function render() {
+    renderTiles();
+    const q = $('#q').value.trim().toLowerCase();
+    const sort = $('#sort').value;
+    let list = sites.map((s) => ({ s, i: info(s) })).filter(({ i }) => matchesFilter(i));
+    if (q) list = list.filter(({ s, i }) => JSON.stringify([s, i.r.hosting, i.r.domainInfo?.registrar, i.r.tech, i.r.languages, i.r.webServer]).toLowerCase().includes(q));
+    list.sort((a, b) =>
+      sort === 'name' ? a.s.domain.localeCompare(b.s.domain)
+      : sort === 'host' ? String(a.i.r.hosting?.provider?.name || '~').localeCompare(String(b.i.r.hosting?.provider?.name || '~'))
+      : a.i.soonest - b.i.soonest || a.s.domain.localeCompare(b.s.domain));
+
+    if (!list.length) {
+      $('#tbody').innerHTML = `<tr><td colspan="6" class="empty">${sites.length ? 'No sites match.' : 'No sites yet. Click “+ Add domain” or edit data/sites.json.'}</td></tr>`;
+      return;
+    }
+    $('#tbody').innerHTML = list.map(({ s, i }) => `
+      <tr class="row" data-domain="${esc(s.domain)}" aria-expanded="${openRow === s.domain}">
+        <td data-label="Site">${cellSite(s, i)}</td>
+        <td data-label="Domain"><div>${cellDomain(s, i)}</div></td>
+        <td data-label="SSL"><div>${cellSsl(s, i)}</div></td>
+        <td data-label="Hosting"><div>${cellHost(s, i)}</div></td>
+        <td data-label="Server"><div>${cellServer(s, i)}</div></td>
+        <td data-label="Tech"><div>${cellTech(s, i)}</div></td>
+      </tr>
+      ${openRow === s.domain ? `<tr class="detail"><td colspan="6">${detail(s, i)}</td></tr>` : ''}`).join('');
+
+    const times = Object.values(results).map((r) => r.checkedAt).filter(Boolean).sort();
+    $('#sub').textContent = times.length
+      ? `${sites.length} site${sites.length === 1 ? '' : 's'} · last checked ${ago(times[times.length - 1])}${pending.size ? ` · checking ${pending.size}…` : ''}`
+      : 'Domain, SSL, hosting and tech for all your sites. Public data only, so no account logins.';
+  }
+
+  async function check(domain, fresh) {
+    pending.add(domain); render();
+    try {
+      const r = await fetch(`/api/check?domain=${encodeURIComponent(domain)}${fresh ? '&fresh=1' : ''}`, { headers: headers() });
+      if (r.status === 401) { askPassword(); return; }
+      const data = await r.json();
+      if (r.ok) { results[domain] = data; store.set('sd.results', results); }
+      else results[domain] = { ...(results[domain] || {}), http: { error: data.error || `HTTP ${r.status}` } };
+    } catch (e) {
+      results[domain] = { ...(results[domain] || {}), http: { error: 'Check failed: ' + e.message } };
+    } finally {
+      pending.delete(domain); render();
+    }
+  }
+
+  async function checkAll(fresh) {
+    // Re-check anything never checked, older than 6 h, or whose last check had a lookup error (bypassing caches for those).
+    const failed = (r) => !r || r.domainInfo?.error || r.http?.error || r.ssl?.error;
+    const queue = sites.map((s) => s.domain).filter((d) => fresh || failed(results[d]) || Date.now() - Date.parse(results[d].checkedAt || 0) > 6 * 36e5);
+    $('#refreshBtn').disabled = true;
+    const workers = Array.from({ length: 4 }, async () => { while (queue.length) { const d = queue.shift(); await check(d, fresh || Boolean(results[d] && failed(results[d]))); } });
+    await Promise.all(workers);
+    $('#refreshBtn').disabled = false;
+  }
+
+  async function loadSites() {
+    let base = [];
+    try {
+      const r = await fetch('/api/sites', { headers: headers() });
+      if (r.status === 401) { askPassword(); return false; }
+      const data = await r.json();
+      base = (data.sites || []).filter((s) => s && s.domain);
+    } catch (e) {
+      $('#tbody').innerHTML = `<tr><td colspan="6" class="empty">Could not load site list: ${esc(e.message)}</td></tr>`;
+    }
+    const local = store.get('sd.extra', []);
+    const seen = new Set();
+    sites = [...base, ...local.map((s) => ({ ...s, local: true }))]
+      .map((s) => ({ ...s, domain: String(s.domain).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '') }))
+      .filter((s) => s.domain && !seen.has(s.domain) && seen.add(s.domain));
+    render();
+    return true;
+  }
+
+  function askPassword(msg) {
+    const dlg = $('#pwDlg');
+    $('#pwErr').textContent = msg || (store.get('sd.key', '') ? 'Wrong password.' : '');
+    if (!dlg.open) dlg.showModal();
+  }
+  $('#pwForm').addEventListener('submit', async () => {
+    store.set('sd.key', $('#pwForm').pw.value);
+    if (await loadSites()) checkAll(false);
+  });
+
+  // Events
+  $('#tbody').addEventListener('click', (e) => {
+    const re = e.target.closest('[data-recheck]');
+    if (re) { e.stopPropagation(); check(re.dataset.recheck, true); return; }
+    const rm = e.target.closest('[data-remove]');
+    if (rm) {
+      e.stopPropagation();
+      const d = rm.dataset.remove;
+      store.set('sd.extra', store.get('sd.extra', []).filter((s) => s.domain !== d));
+      delete results[d]; store.set('sd.results', results);
+      sites = sites.filter((s) => s.domain !== d); render(); return;
+    }
+    if (e.target.closest('tr.detail')) return;
+    const row = e.target.closest('tr.row');
+    if (row) { openRow = openRow === row.dataset.domain ? null : row.dataset.domain; render(); }
+  });
+  $('#tiles').addEventListener('click', (e) => {
+    const t = e.target.closest('.tile'); if (!t) return;
+    const k = t.dataset.filter || null;
+    filter = filter === k ? null : k; render();
+  });
+  $('#q').addEventListener('input', render);
+  $('#sort').addEventListener('change', () => { store.set('sd.sort', $('#sort').value); render(); });
+  $('#sort').value = store.get('sd.sort', 'soonest');
+  $('#refreshBtn').addEventListener('click', () => checkAll(true));
+  $('#addBtn').addEventListener('click', () => { $('#addForm').reset(); $('#addDlg').showModal(); });
+  $('#addForm').addEventListener('submit', (e) => {
+    if (e.submitter?.value !== 'ok') return;
+    const f = $('#addForm');
+    const domain = f.domain.value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!domain) return;
+    const entry = { domain, label: f.label.value.trim(), googleAccount: f.googleAccount.value.trim(), hostingRenewal: f.hostingRenewal.value.trim() };
+    const extra = store.get('sd.extra', []).filter((s) => s.domain !== domain);
+    extra.push(entry); store.set('sd.extra', extra);
+    if (!sites.some((s) => s.domain === domain)) sites.push({ ...entry, local: true });
+    render(); check(domain, true);
+  });
+  $('#csvBtn').addEventListener('click', () => {
+    const cols = ['domain', 'label', 'google_account', 'registrar', 'domain_expiry', 'domain_days_left', 'ssl_expiry', 'ssl_days_left', 'ssl_issuer', 'hosting', 'hosting_network', 'hosting_renewal', 'web_server', 'dns_provider', 'mail_provider', 'ip', 'languages', 'tech', 'http_status', 'checked_at'];
+    const rows = sites.map((s) => {
+      const i = info(s), r = i.r;
+      return [s.domain, s.label, s.googleAccount, r.domainInfo?.registrar, i.domainExpiry?.slice(0, 10), i.dD, i.sslExpiry?.slice(0, 10), i.dS, r.ssl?.issuer,
+        r.hosting?.provider?.name, r.hosting?.provider?.network, s.hostingRenewal, r.webServer, r.hosting?.dns, r.hosting?.mail, r.ip?.ip,
+        (r.languages || []).join('; '), (r.tech || []).map((t) => t.name).join('; '), r.http?.status ?? r.http?.error, r.checkedAt];
+    });
+    const csv = [cols, ...rows].map((row) => row.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `sites-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  // Re-render every minute so "x min ago" stays accurate.
+  setInterval(render, 60000);
+  loadSites().then((ok) => ok && checkAll(false));
+})();
+</script>
+</body>
+</html>
